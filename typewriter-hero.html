@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Joseph Kim</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── tokens ─────────────────────────────────────────── */
+    :root {
+      --black  : #0d0d0d;
+      --cream  : #ede5d3;
+      --sage   : #6b7d74;
+      --taupe  : #b3a090;
+      --blue   : #ccd8e5;
+      --muted  : rgba(237, 229, 211, 0.38);
+    }
+
+    /* ─── reset ──────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--black);
+      color: var(--cream);
+      font-family: 'DM Serif Display', Georgia, serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background: rgba(107, 125, 116, 0.3);
+      color: var(--cream);
+    }
+
+    /* ─── grain overlay ──────────────────────────────────── */
+    .grain {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.04;
+    }
+
+    /* ─── vertical deco line ─────────────────────────────── */
+    .deco-line {
+      position: fixed;
+      right: clamp(2rem, 4vw, 4rem);
+      top: 50%;
+      width: 1px;
+      height: 32vh;
+      /* scaleY starts at 0, grows to 1 */
+      transform: translateY(-50%) scaleY(0);
+      transform-origin: center center;
+      background: linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(107, 125, 116, 0.45) 28%,
+        rgba(107, 125, 116, 0.45) 72%,
+        transparent 100%
+      );
+      animation: growLine 1.4s 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      z-index: 1;
+    }
+
+    /* small cap at the midpoint */
+    .deco-line::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--sage);
+      transform: translate(-50%, -50%);
+      opacity: 0.6;
+    }
+
+    @keyframes growLine {
+      to { transform: translateY(-50%) scaleY(1); }
+    }
+
+    /* ─── hero layout ────────────────────────────────────── */
+    .hero {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 0 10vw;
+    }
+
+    .hero-content {
+      max-width: 820px;
+      width: 100%;
+    }
+
+    /* ─── label ──────────────────────────────────────────── */
+    .label {
+      font-family: 'DM Mono', 'Courier New', monospace;
+      font-size: 0.65rem;
+      font-weight: 300;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--sage);
+      opacity: 0;
+      margin-bottom: 2rem;
+      animation: fadeLabel 0.9s 0.2s ease forwards;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .label::before {
+      content: '';
+      display: inline-block;
+      width: 22px;
+      height: 1px;
+      background: var(--sage);
+      opacity: 0.6;
+      flex-shrink: 0;
+    }
+
+    @keyframes fadeLabel {
+      to { opacity: 1; }
+    }
+
+    /* ─── typewriter wrapper ─────────────────────────────── */
+    .tw-wrap {
+      font-size: clamp(2.2rem, 5.5vw, 5rem);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      /* min-height prevents layout jump when text is empty */
+      min-height: 1.25em;
+      display: flex;
+      align-items: flex-start;
+      /* wrap long lines naturally */
+      flex-wrap: wrap;
+    }
+
+    #tw-text {
+      /* inline so cursor sits flush after last char */
+    }
+
+    /* accent style applied during the styled-pause */
+    #tw-text em {
+      font-style: italic;
+      color: var(--sage);
+      /* subtle transition so the color snap feels intentional */
+      transition: color 0s;
+    }
+
+    /* ─── cursor ─────────────────────────────────────────── */
+    #tw-cursor {
+      display: inline-block;
+      width: 3px;
+      height: 0.78em;
+      background: var(--sage);
+      vertical-align: -0.04em;
+      margin-left: 4px;
+      flex-shrink: 0;
+      animation: blink 0.55s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    /* cursor fade-out when animation ends */
+    #tw-cursor.done {
+      animation: cursorFade 0.7s 0.35s ease forwards;
+    }
+
+    @keyframes cursorFade {
+      to { opacity: 0; }
+    }
+
+    /* ─── bottom metadata strip ──────────────────────────── */
+    .meta {
+      position: fixed;
+      bottom: 2.25rem;
+      left: 10vw;
+      right: clamp(3rem, 6vw, 8rem);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      z-index: 2;
+      opacity: 0;
+      animation: fadeLabel 1s 1.2s ease forwards;
+    }
+
+    .meta-item {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem;
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .meta-item strong {
+      display: block;
+      color: rgba(237, 229, 211, 0.5);
+      font-weight: 400;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- grain -->
+  <svg class="grain" xmlns="http://www.w3.org/2000/svg">
+    <filter id="noise" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="4" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#noise)" />
+  </svg>
+
+  <!-- right deco line -->
+  <div class="deco-line" aria-hidden="true"></div>
+
+  <!-- hero -->
+  <main class="hero">
+    <div class="hero-content">
+      <p class="label" aria-hidden="true">Product &middot; AI &middot; Government &amp; Enterprise</p>
+
+      <div class="tw-wrap" role="text" aria-live="polite" aria-atomic="true">
+        <span id="tw-text"></span><span id="tw-cursor" aria-hidden="true"></span>
+      </div>
+    </div>
+  </main>
+
+  <!-- bottom strip -->
+  <footer class="meta" aria-hidden="true">
+    <div class="meta-item">
+      <strong>Arlington, VA</strong>
+      Forward Deployed
+    </div>
+    <div class="meta-item" style="text-align:right;">
+      <strong>josephyk10@gmail.com</strong>
+      Open to new projects
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+
+      /* ── config ──────────────────────────────────────── */
+      const TYPE_BASE   = 58;   // ms per char
+      const TYPE_JITTER = 9;    // ± variance
+      const BS_BASE     = 32;   // ms per backspace
+      const BS_JITTER   = 6;
+      const PAUSE_AFTER = 1600; // ms pause when fully typed
+      const PAUSE_CLEAR = 380;  // ms pause after fully deleted
+
+      const phrases = [
+        {
+          plain : "Hi, I'm Joseph.",
+          styled: "Hi, I'm <em>Joseph</em>.",
+        },
+        {
+          plain : "I build AI-powered products for government and enterprise.",
+          styled: "I build <em>AI-powered products</em> for government and enterprise.",
+        },
+        {
+          plain : "Bridging client needs with engineering execution.",
+          styled: null,   // no special markup — stays as typed
+        },
+      ];
+
+      /* ── helpers ─────────────────────────────────────── */
+      const textEl   = document.getElementById('tw-text');
+      const cursorEl = document.getElementById('tw-cursor');
+
+      function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+      }
+
+      function jitter(base, variance) {
+        return base + (Math.random() * 2 - 1) * variance;
+      }
+
+      /* ── core animation steps ────────────────────────── */
+      async function typeChars(plain) {
+        for (let i = 1; i <= plain.length; i++) {
+          textEl.textContent = plain.slice(0, i);
+          await sleep(jitter(TYPE_BASE, TYPE_JITTER));
+        }
+      }
+
+      async function eraseChars(plain) {
+        for (let i = plain.length - 1; i >= 0; i--) {
+          textEl.textContent = plain.slice(0, i);
+          await sleep(jitter(BS_BASE, BS_JITTER));
+        }
+      }
+
+      /* ── main sequence ───────────────────────────────── */
+      async function run() {
+        // Brief initial hold so the page settles
+        await sleep(700);
+
+        for (let i = 0; i < phrases.length; i++) {
+          const { plain, styled } = phrases[i];
+          const isLast = i === phrases.length - 1;
+
+          // 1 — type it out
+          await typeChars(plain);
+
+          if (isLast) {
+            // Final phrase: stop, fade cursor, done
+            cursorEl.classList.add('done');
+            return;
+          }
+
+          // 2 — flash the styled version
+          if (styled) {
+            textEl.innerHTML = styled;
+          }
+
+          // 3 — hold so reader can appreciate it
+          await sleep(PAUSE_AFTER);
+
+          // 4 — revert to plain text then erase
+          textEl.textContent = plain;
+          await eraseChars(plain);
+
+          // 5 — short breath before next phrase
+          await sleep(PAUSE_CLEAR);
+        }
+      }
+
+      run();
+
+    })();
+  </script>
+
+</body>
+</html>
